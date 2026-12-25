@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Orbite
+Comment=Slalom spatial
+Icon=orbite
+Exec=/usr/bin/orbite
+
+[X-Sailjail]
+OrganizationName=org.orbite
+ApplicationName=orbite
+Permissions=Audio
