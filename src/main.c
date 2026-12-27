@@ -1,5 +1,5 @@
 // Orbite — SPDX-License-Identifier: GPL-3.0-or-later
-#include "arcade.h"
+#include "arcade_sdl.h"
 #include <SDL.h>
 #include <math.h>
 #include <stdlib.h>
@@ -162,6 +162,7 @@ static void choose(int course,int delta)
 // Menu taps are consumed here and never turn into steering or jump input.
 static int tap(float x,float y)
 {
+  if (arcade_close_hit(LW,H,x,y)) { quitting=1; return 1; }
   if (mode==TITLE) {
     float offset=y-(H-220);
     if (offset>=173) mode=GUIDE;
@@ -170,7 +171,7 @@ static int tap(float x,float y)
     return 1;
   }
   if (mode==GUIDE) {menu();return 1;}
-  if (mode==RUN && y<68 && x>302) {
+  if (mode==RUN && arcade_close_hit(LW,H,LW-x,y)) {
     mode=PAUSE; jump=0; return 1;
   }
   if (mode==PAUSE || mode==WON || mode==LOST) {
@@ -373,14 +374,6 @@ static void draw(void)
   float by=H-72;
   if (mode==RUN || mode==FALL)
     gradient(0,H-140,LW,140,(Color){5,7,30,0},(Color){5,7,30,235});
-  if (mode==RUN || mode==FALL) for (int d=-1;d<=1;d+=2) {
-    float cx=180+d*112;
-    int on=d<0?left:right;
-    disc(cx,by,39,(Color){133,238,255,on?200:65});
-    disc(cx,by,37,(Color){20,24,71,on?60:180});
-    for(int k=-1;k<=1;k+=2)
-      quad(cx+d*13,by,cx-d*3,by+k*16,cx-d*11,by+k*16,cx+d*5,by,on?WHITE:ice);
-  }
   flush();
   if (mode==GUIDE) {
     float top=H*.5f-210;
@@ -415,18 +408,17 @@ static void draw(void)
     textC("COMMANDES",H-34,2,ice);
   } else {
     box(0,0,LW,70,(Color){5,8,33,185});
-    box(16,54,328,4,rgb(55,51,106));
-    box(16,54,328*(pos-startRow())/(finishRow()-startRow()),4,ice);
+    box(16,64,328,4,rgb(55,51,106));
+    box(16,64,328*(pos-startRow())/(finishRow()-startRow()),4,ice);
     int parts=practice<0?NLUNES:4;
-    for(int i=1;i<parts;i++) box(16+328.f*i/parts,51,2,10,WHITE);
-    if(mode==RUN) for(int j=0;j<2;j++) box(321+j*10,21,5,20,ice);
-    if(!endlessLives()) for(int i=0;i<lives;i++) disc(165+i*12,31,4,rose);
+    for(int i=1;i<parts;i++) box(16+328.f*i/parts,61,2,10,WHITE);
+    if(!endlessLives()) for(int i=0;i<lives;i++) disc(174+i*12,47,4,rose);
     flush();
     snprintf(line,sizeof line,"%02d %s",sector+1,moons[sector].name);
-    text(line,14,24,2,ice);
-    if (endlessLives()) text("INF",162,24,2,rose);
+    text(line,66,16,2,ice);
+    if (endlessLives()) text("INF",162,41,2,rose);
     snprintf(line,sizeof line,"%.1f S",elapsed);
-    text(line,299-textWidth(line,2),24,2,WHITE);
+    text(line,295-textWidth(line,2),16,2,WHITE);
     if (mode==RUN) {
       float section=fmodf(pos,30);
       if (manual(sector,((int)pos%LENGTH)/30) && section>=14.8f && section<18)
@@ -452,6 +444,12 @@ static void draw(void)
     button(y0+80,mode==PAUSE?"REPRENDRE":"REJOUER",0);
     button(y0+134,"MENU",0);
   }
+  if (mode==RUN || mode==FALL) arcade_draw_sides(ren,LW,H,by,left,right);
+  if (mode==RUN) {
+    ArcadeButton corner=arcade_close(LW,H);
+    arcade_draw_key(ren,LW-corner.x,corner.y,corner.r,ARC_PAUSE,0,0);
+  }
+  arcade_draw_close(ren,LW,H,0);
   SDL_RenderPresent(ren);
 }
 
