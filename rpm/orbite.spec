@@ -1,7 +1,7 @@
 Name:       orbite
 Summary:    Two-thumb orbital runner
 Version:    2.0
-Release:    2
+Release:    3
 License:    GPLv3+
 BuildRequires:  pkgconfig(sdl2)
 BuildRequires:  desktop-file-utils
